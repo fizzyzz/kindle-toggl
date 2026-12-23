@@ -1,5 +1,5 @@
 #!/bin/sh
-# Toggl launcher 0.4.3. Use the running worker's command acknowledgements.
+# Toggl launcher 0.4.4. Use the running worker's command acknowledgements.
 umask 077
 export PATH=/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
 base=/mnt/us/toggl-timer
@@ -14,7 +14,7 @@ case "$1" in
 esac
 report() {
     # Diagnostic codes only. No account data, process output or book titles.
-    printf '0.4.3 %s %s\n' "$1" "$2" > "$base/launch-status.txt"
+    printf '0.4.4 %s %s\n' "$1" "$2" > "$base/launch-status.txt"
 }
 ack() {
     i=0
@@ -38,7 +38,7 @@ done_command() {
 if [ -f daemon.lock ]; then
     action=$request
     reload=no
-    if [ -f "$base/pair.json" ] || [ ! -f worker-v043 ]; then
+    if [ -f "$base/pair.json" ] || [ ! -f worker-v044 ]; then
         reload=yes
         action=stop
     fi

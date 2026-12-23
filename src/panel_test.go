@@ -27,7 +27,7 @@ func TestWindow(t *testing.T) {
 			}
 		}
 	}
-	want := map[string]bool{"history": true, "stats": true, "15": true, "30": true, "60": true, "sync": true, "close": true}
+	want := map[string]bool{"history": true, "stats": true, "sync": true, "close": true}
 	for _, k := range p.keys {
 		if !want[k.value] {
 			t.Fatal(k.value)

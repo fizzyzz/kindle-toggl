@@ -52,16 +52,10 @@ func TestPull(t *testing.T) {
 func TestControls(t *testing.T) {
 	defer preferences.Store(nil)
 	p := panel{dir: t.TempDir()}
-	if err := save(p.dir+"/controls", controls{Gesture: 1}); err != nil {
+	if err := save(p.dir+"/controls", map[string]int{"Gesture": 1, "Display": 2}); err != nil {
 		t.Fatal(err)
 	}
 	loadControls(p.dir)
-	p.tap("60")
-	preferences.Store(nil)
-	loadControls(p.dir)
-	if seconds[current().Display] != 60 {
-		t.Fatal(current())
-	}
 	g := gesture{maxX: 100, maxY: 100}
 	tap := func(ms, d int) string {
 		at := time.Duration(ms) * time.Millisecond

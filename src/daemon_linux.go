@@ -63,7 +63,7 @@ func main() {
 		status(err.Error())
 		return
 	}
-	os.WriteFile(run+"/worker-v043", []byte("0.4.3"), 0600)
+	os.WriteFile(run+"/worker-v044", []byte("0.4.4"), 0600)
 	loadControls(private)
 	a := api(c.Token)
 	wake := make(chan bool, 2)
@@ -95,12 +95,12 @@ func main() {
 	}
 	var s *session
 	clicks := make(chan menuTap, 1)
-	presentMenu := func(withTime bool) {
+	presentMenu := func() {
 		m := menuTap{id: menuID.Add(1), running: s != nil}
-		go m.present(clicks)
-		if withTime && s != nil {
-			go showBadge(*s, badgeID.Add(1))
+		if s != nil {
+			m.started = s.at
 		}
+		go m.present(clicks)
 	}
 	var pending *Item
 	var pendingPath string
@@ -124,7 +124,7 @@ func main() {
 		if s == nil {
 			return
 		}
-		badgeID.Add(1)
+
 		q := s.item(end, c)
 		pending = &q
 		pendingPath = fmt.Sprintf("%s/%d.pending", private, s.at.UnixNano())
@@ -141,7 +141,7 @@ func main() {
 	var g gesture
 	closeTouch := func() {
 		menuID.Add(1)
-		badgeID.Add(1)
+
 		if fd >= 0 {
 			syscall.Close(fd)
 			fd = -1
@@ -203,7 +203,7 @@ func main() {
 			readerSettings.Store(false)
 			nextCheck = time.Time{}
 			if id == previewID.Load() && exists(usb+"/version") && reader() {
-				presentMenu(true)
+				presentMenu()
 			}
 		case outcome := <-completed:
 			busy.Store(false)
@@ -257,7 +257,7 @@ func main() {
 				if fd < 0 {
 					fd, g = openTouch()
 					if fd >= 0 {
-						presentMenu(false)
+						presentMenu()
 					}
 					if fd < 0 {
 						status("No touch. Use Toggl Start")
@@ -267,7 +267,7 @@ func main() {
 					armedUntil = time.Time{}
 					s = &session{now, bookTitle(c.Description)}
 					if fd >= 0 {
-						presentMenu(false)
+						presentMenu()
 					}
 					show("Start 00:00:00")
 				}
@@ -299,7 +299,7 @@ func main() {
 				if action == "settings" {
 					launchPanel(true)
 				} else if action == "menu" {
-					presentMenu(true)
+					presentMenu()
 				} else if action == "toggle" {
 					armedUntil = time.Time{}
 					if s != nil {
@@ -312,7 +312,7 @@ func main() {
 					} else {
 						show("Storage error")
 					}
-					presentMenu(fromButton)
+					presentMenu()
 				} else if s != nil {
 					show(clock(s.elapsed(now)))
 				} else {

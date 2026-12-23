@@ -13,6 +13,7 @@ var menuID atomic.Uint64
 
 // A release is only valid for the menu and timer state shown on press.
 type menuTap struct {
+	started  time.Time
 	id       uint64
 	running  bool
 	settings bool
@@ -158,6 +159,11 @@ func (m menuTap) mapButton(c *xgb.Conn, screen *x.ScreenInfo, pixels []byte, val
 		return false
 	}
 
+	if m.running && !m.started.IsZero() {
+		done := make(chan struct{})
+		defer close(done)
+		go showBadge(session{at: m.started}, done)
+	}
 	var down x.Timestamp
 	pressed := false
 	nextCheck := time.Now().Add(350 * time.Millisecond)

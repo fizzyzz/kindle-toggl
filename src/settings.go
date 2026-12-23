@@ -39,13 +39,6 @@ func (p *panel) tap(k string) bool {
 		return false
 	}
 	switch k {
-	case "15", "30", "60":
-		for i, v := range seconds {
-			if fmt.Sprint(v) == k {
-				p.setDisplay(i)
-				break
-			}
-		}
 	case "close":
 		return true
 	case "sync":
@@ -156,16 +149,10 @@ func (p *panel) render() *image.Gray {
 		text(277, 25, fmt.Sprintf("Ожидают отправки: %d", p.count))
 	}
 	text(331, 23, "Автопроверка каждые 10 минут при активном Wi-Fi")
-	button(40, 411, 678, 86, "Синхронизировать", "sync", true, -27)
-	button(40, 520, 330, 86, "История", "history", false, -26)
-	button(388, 520, 330, 86, "Статистика", "stats", false, -26)
-	fill(image.Rect(40, 646, 718, 648), 0)
-	text(668, -26, "Время показа таймера")
-	selected := seconds[current().Display]
-	for i, v := range []int{15, 30, 60} {
-		button(40+232*i, 738, 214, 78, fmt.Sprintf("%d с", v), fmt.Sprint(v), v == selected, -27)
-	}
-	label(image.Rect(40, 823, 718, 894), p.msg, 23, true, false)
+	button(40, 425, 678, 90, "Синхронизировать", "sync", true, -27)
+	button(40, 539, 678, 90, "История чтения", "history", false, -26)
+	button(40, 653, 678, 90, "Статистика", "stats", false, -26)
+	label(image.Rect(40, 760, 718, 865), p.msg, 23, true, false)
 	button(40, 902, 678, 80, "Закрыть", "close", false, 27)
 	return img
 }

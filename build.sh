@@ -20,5 +20,5 @@ codesign --verify --deep --strict "$stage/Kindle Toggl.app"
 cp -R src/licenses "$stage/"
 cp README.md README.ru.md "$stage/"
 (cd "$stage" && zip -Xqr ../bundle-new-$$.zip Kindle "Kindle Toggl.app" licenses README*.md)
-mv "build/bundle-new-$$.zip" dist/Kindle-Toggl-0.4.3.zip
+mv "build/bundle-new-$$.zip" dist/Kindle-Toggl-0.4.4.zip
 shasum -a 256 dist/*.zip

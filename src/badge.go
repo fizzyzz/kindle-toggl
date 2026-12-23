@@ -9,11 +9,9 @@ import (
 	"image"
 	"image/draw"
 	"os"
-	"sync/atomic"
+
 	"time"
 )
-
-var badgeID atomic.Uint32
 
 func badgeImage(p *panel, elapsed int64) *image.Gray {
 	img := image.NewGray(image.Rect(0, 0, 196, 36))
@@ -25,23 +23,16 @@ func badgeImage(p *panel, elapsed int64) *image.Gray {
 	return img
 }
 
-// A short-lived, input-transparent X11 overlay; never intercept Kindle controls.
-func showBadge(s session, id uint32) {
+// An input-transparent X11 overlay; never intercept Kindle controls.
+func showBadge(s session, done <-chan struct{}) {
 	defer func() {
 		if recover() != nil {
 			diag("timer display error")
 		}
 	}()
-	time.Sleep(600 * time.Millisecond)
-	valid := func() bool { return badgeID.Load() == id && reader() && badgeID.Load() == id }
-	if !valid() {
-		return
-	}
-	if !badgeWindow(s, valid, id) && valid() {
-		show(clock(s.elapsed(time.Now())))
-	}
+	badgeWindow(s, done)
 }
-func badgeWindow(s session, valid func() bool, id uint32) bool {
+func badgeWindow(s session, done <-chan struct{}) bool {
 	display := os.Getenv("DISPLAY")
 	if display == "" {
 		display = ":0"
@@ -82,19 +73,17 @@ func badgeWindow(s session, valid func() bool, id uint32) bool {
 	}
 	p := &panel{}
 	p.face(-23)
-	if !valid() {
+	select {
+	case <-done:
 		return true
+	default:
 	}
 	if x.MapWindowChecked(c, w).Check() != nil {
 		return false
 	}
 	defer func() { x.DestroyWindow(c, w); c.Sync() }()
 	data := make([]byte, 196*36*bpp)
-	end := time.Now().Add(time.Duration(seconds[current().Display]) * time.Second)
-	for n := 0; time.Now().Before(end); n++ {
-		if n > 0 && !valid() {
-			break
-		}
+	for {
 		img := badgeImage(p, s.elapsed(time.Now()))
 		for i, v := range img.Pix {
 			j := i * bpp
@@ -110,16 +99,12 @@ func badgeWindow(s session, valid func() bool, id uint32) bool {
 		}
 		x.PutImage(c, x.ImageFormatZPixmap, d, gc, 196, 36, 0, 0, 0, screen.RootDepth, data)
 		c.Sync()
-		until := time.Now().Add(time.Second - time.Since(s.at)%time.Second)
-		if end.Before(until) {
-			until = end
-		}
-		for time.Now().Before(until) {
-			if badgeID.Load() != id {
-				return true
-			}
-			time.Sleep(70 * time.Millisecond)
+		tick := time.NewTimer(time.Second - time.Since(s.at)%time.Second)
+		select {
+		case <-done:
+			tick.Stop()
+			return true
+		case <-tick.C:
 		}
 	}
-	return true
 }

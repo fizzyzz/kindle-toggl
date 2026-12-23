@@ -35,11 +35,9 @@ func readTouch(fd int, g *gesture) string {
 	for i := 0; i+16 <= n; i += 16 {
 		b := buf[i : i+16]
 		ts := time.Duration(u.Uint32(b))*time.Second + time.Duration(u.Uint32(b[4:]))*time.Microsecond
-		wasDown := g.down
+
 		a := g.feed(int(u.Uint16(b[8:])), int(u.Uint16(b[10:])), int(int32(u.Uint32(b[12:]))), ts)
-		if !wasDown && g.down {
-			badgeID.Add(1)
-		}
+
 		if a != "" {
 			action = a
 		}
