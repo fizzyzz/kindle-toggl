@@ -2,24 +2,24 @@
 
 [Русский](README.ru.md) · [Download v0.4.3](https://github.com/fizzyzz/kindle-toggl/releases/tag/v0.4.3)
 
-Track reading time in the stock Kindle reader. Open the reading toolbar and tap **Старт**. Tap **Стоп** to save the session to a Toggl Track project with the book title as its description. You can read offline and sync later.
+I built Kindle Toggl for my Paperwhite 2 so I could track reading time in Toggl Track without leaving the book. Open the reading toolbar and tap **Старт** (Start). Tap **Стоп** (Stop) to save the session with the book title as its description. If Wi-Fi is off, the plugin syncs later.
 
 <p align="center"><img src="docs/main.png" width="31%" alt="Settings"> <img src="docs/history.png" width="31%" alt="Session history"> <img src="docs/statistics.png" width="31%" alt="Reading statistics"></p>
 
 The Kindle interface and Mac setup app are in Russian. The screenshots use fictional data. This is an independent, experimental project.
 
-## Reference device
+## My setup
 
 | Component | Configuration |
 | --- | --- |
 | Reader | Amazon Kindle Paperwhite 2 (PW2), stock reader in portrait, 758 × 1024 |
 | Firmware | 5.12.2.2 |
-| Jailbreak | [WinterBreak2](https://kindlemodding.org/jailbreaking/WinterBreak2/) files were present on the reference device. Exact build unknown. |
+| Jailbreak | [WinterBreak2](https://kindlemodding.org/jailbreaking/WinterBreak2/) · `jb.sh 2.6.0` |
 | Launcher | [SH Integration](https://github.com/KindleModding/sh_integration) for launching shell scripts from the library, with FBInk |
 | Plugin | 0.4.3, Linux ARMv7, Go 1.23.12 |
 | Setup | macOS 12 or later, Apple Silicon or Intel |
 
-The Kindle must already support launching .sh files. The download contains no jailbreak or firmware. Other devices are untested. The screen geometry, touch device and toolbar detection are specific to this setup.
+I’ve only tested the plugin on my Paperwhite 2. I tuned the toolbar detection and touch handling for its screen. Your Kindle must already support launching `.sh` files from the library. Firmware and jailbreak tools are not included.
 
 ## First use
 
